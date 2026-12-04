@@ -98,7 +98,7 @@ def patient_checks(drugs, patient) -> list:
         if patient.get("pregnant") and info["preg"] in ("D", "X"):
             alerts.append({"drug": d, "type": "pregnancy", "level": "major",
                            "message": f"{d} is pregnancy category {info['preg']} -> avoid"})
-        if patient.get("age", 0) >= 65 and info["cls"] in ("NSAID", "Opioid analgesic"):
+        if (patient.get("age") or 0) >= 65 and info["cls"] in ("NSAID", "Opioid analgesic"):
             alerts.append({"drug": d, "type": "elderly", "level": "moderate",
                            "message": f"{d} ({info['cls']}) is a Beers-criteria caution in patients >= 65"})
         for allergy in patient.get("allergies", []):

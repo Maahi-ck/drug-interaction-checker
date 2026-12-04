@@ -2,68 +2,77 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SafeRx – Drug Interaction Checker</title>
+<title>SafeRx – Drug Interaction Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 </head>
 <body>
-<header>
-  <h1>💊 SafeRx</h1>
-  <p>AI-assisted Drug–Drug Interaction Checker & Safe Prescription Assistant</p>
-  <nav>
-    <button class="tab active" data-tab="check">Check prescription</button>
-    <button class="tab" data-tab="network">Interaction network</button>
-    <button class="tab" data-tab="history">History</button>
-    <button class="tab" data-tab="about">Model</button>
+<header class="band">
+  <h1>SafeRx</h1>
+  <p class="sub">Drug–drug interaction intelligence over 1,705 DrugBank drugs and 191,798 documented interactions, with a graph neural network for unseen pairs and new molecules.</p>
+  <nav id="nav">
+    <button class="tab on" data-t="pair">Pair analysis</button>
+    <button class="tab" data-t="regimen">Regimen review</button>
+    <button class="tab" data-t="drug">Drug explorer</button>
+    <button class="tab" data-t="model">Model benchmark</button>
+    <button class="tab" data-t="data">Interaction taxonomy</button>
+    <button class="tab" data-t="clinic">Clinical rules</button>
   </nav>
 </header>
 
-<main>
-<section id="check" class="panel active">
+<main class="band">
+<!-- PAIR -->
+<section data-p="pair" class="on">
+  <form class="card controls" id="pairForm">
+    <div class="drugfield"><label for="pa">Drug A</label><input id="pa" class="ac" value="warfarin" autocomplete="off"><div class="sugg"></div></div>
+    <div class="drugfield"><label for="pb">Drug B <span class="muted">(or paste a SMILES for a new molecule)</span></label><input id="pb" class="ac" value="fluconazole" autocomplete="off"><div class="sugg"></div></div>
+    <button class="go" type="submit">Analyse pair</button>
+  </form>
+  <p class="examples">Try: <a href="#" data-pair="clopidogrel|omeprazole">clopidogrel + omeprazole</a> · <a href="#" data-pair="simvastatin|clarithromycin">simvastatin + clarithromycin</a> · <a href="#" data-pair="sildenafil|nitroglycerin">sildenafil + nitroglycerin</a> · <a href="#" data-pair="fluoxetine|CC(=O)Nc1ccc(O)cc1">fluoxetine + a SMILES</a></p>
+  <div id="pairOut"></div>
+</section>
+
+<!-- REGIMEN -->
+<section data-p="regimen">
   <div class="grid">
-    <div class="card">
-      <h2>Medicines</h2>
-      <div class="row">
-        <input id="drugInput" list="drugList" placeholder="Type a drug, e.g. warfarin">
-        <datalist id="drugList"></datalist>
-        <button id="addDrug">Add</button>
-      </div>
-      <div id="chips"></div>
-      <h2>Patient (optional)</h2>
-      <label>Name <input id="pName"></label>
-      <label>Age <input id="pAge" type="number" min="0" max="120"></label>
-      <label>eGFR (kidney, mL/min) <input id="pEgfr" type="number" min="0"></label>
-      <label>Allergies (comma separated) <input id="pAllergy" placeholder="penicillin"></label>
-      <label class="inline"><input id="pPreg" type="checkbox"> Pregnant</label>
-      <label class="inline"><input id="pSave" type="checkbox"> Save to history</label>
-      <button id="checkBtn" class="primary">Check interactions</button>
-      <p class="hint">Try: clopidogrel + omeprazole, or simvastatin + clarithromycin + amlodipine</p>
-    </div>
-    <div class="card" id="results"><p class="muted">Results will appear here.</p></div>
+    <form class="card" id="regForm">
+      <h2>Medication list</h2>
+      <div class="drugfield"><input id="regIn" class="ac" placeholder="Add a drug" autocomplete="off"><div class="sugg"></div></div>
+      <div id="regChips" class="chips"></div>
+      <h3>Patient</h3>
+      <div class="two"><div><label for="rAge">Age</label><input id="rAge" type="number" value="74"></div><div><label for="rEgfr">eGFR (mL/min)</label><input id="rEgfr" type="number" value="38"></div></div>
+      <label for="rAll">Allergies</label><input id="rAll" placeholder="penicillin">
+      <label class="chk"><input type="checkbox" id="rPreg"> Pregnant</label>
+      <button class="go" type="submit">Review regimen</button>
+    </form>
+    <div id="regOut" class="card"><p class="muted">Add at least two drugs.</p></div>
   </div>
 </section>
 
-<section id="network" class="panel">
+<!-- DRUG -->
+<section data-p="drug">
+  <form class="card controls" id="drugForm"><div class="drugfield"><label for="dq">Drug</label><input id="dq" class="ac" value="atorvastatin" autocomplete="off"><div class="sugg"></div></div><button class="go" type="submit">Open profile</button></form>
+  <div id="drugOut"></div>
+</section>
+
+<!-- MODEL -->
+<section data-p="model"><div id="modelOut"><p class="muted">Loading…</p></div></section>
+
+<!-- DATA -->
+<section data-p="data"><div id="dataOut"><p class="muted">Loading…</p></div></section>
+
+<!-- CLINIC (v1 curated engine) -->
+<section data-p="clinic">
   <div class="card">
-    <h2>Known interaction network</h2>
-    <p class="muted">Nodes are drugs; edges are interactions (red = major, orange = moderate, grey = minor). Drag nodes to explore.</p>
-    <svg id="graph"></svg>
+    <h2>Curated clinical rule engine</h2>
+    <p class="muted">55 common drugs with hand-checked CYP450 profiles, renal handling and pregnancy categories. Used alongside the model for patient-specific advice.</p>
+    <form id="clinForm" class="controls"><div class="drugfield"><label for="cq">Drugs (comma separated)</label><input id="cq" value="clopidogrel, omeprazole, metformin"></div><button class="go" type="submit">Check</button></form>
+    <div id="clinOut"></div>
   </div>
 </section>
-
-<section id="history" class="panel"><div class="card"><h2>Saved checks</h2><div id="histTable"></div></div></section>
-
-<section id="about" class="panel"><div class="card"><h2>How it works</h2>
-  <ol>
-    <li><b>Curated database</b> – documented interactions with mechanism and management.</li>
-    <li><b>CYP450 inference</b> – flags pairs where one drug inhibits/induces the enzyme that metabolises the other.</li>
-    <li><b>ML prediction</b> – Random Forest on RDKit Morgan fingerprints scores unseen pairs.</li>
-    <li><b>Patient rules</b> – renal dosing (eGFR), pregnancy category, Beers criteria, allergy class match.</li>
-  </ol>
-  <h3>Model metrics</h3><pre id="metrics">loading…</pre>
-</div></section>
 </main>
-<footer>⚠️ Educational project. Not for clinical use – always consult a qualified pharmacist or physician.</footer>
+<footer class="band muted">Educational B.Tech project. Not for clinical use. Data: DrugBank via Therapeutics Data Commons; names via PubChem.</footer>
 <script src="app.js"></script>
 </body>
 </html>

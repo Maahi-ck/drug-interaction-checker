@@ -4,3 +4,6 @@ __pycache__/
 .venv/
 .pytest_cache/
 backend/ml/models/
+data/raw/
+docs/*.png
+backend/ml/benchmark.log
