@@ -1,0 +1,11 @@
+services:
+  saferx:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DDI_DB=/data/ddi.db
+    volumes:
+      - ddi-data:/data
+volumes:
+  ddi-data:
