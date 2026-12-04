@@ -135,15 +135,33 @@ flags polypharmacy. Patient rules add renal (eGFR-based), pregnancy-category, Be
 > `docs/figures/` for charts (`accuracy_by_split.svg`, `training_curves.svg`,
 > `per_class_f1.svg`).
 
-<!-- RESULTS_TABLE -->
+| Model | Split | Accuracy | Macro-F1 | Top-3 Acc | Cohen κ | Params | Train (min) |
+|---|---|--:|--:|--:|--:|--:|--:|
+| LogReg | random | 0.8880 | 0.8008 | 0.9889 | 0.8670 | 207,002 | 0.47 |
+| RandomForest | random | 0.8889 | 0.7937 | 0.9908 | 0.8673 | 9,574,166 | 0.54 |
+| DeepDDI-MLP | random | 0.9660 | 0.9090 | 0.9968 | 0.9597 | 3,036,758 | 5.39 |
+| GIN | random | 0.9370 | 0.7950 | 0.9938 | 0.9255 | 1,309,913 | 27.62 |
+| SafeRx-Net | random | 0.9692 | 0.8819 | 0.9970 | 0.9635 | 1,796,057 | 26.69 |
+| LogReg | cold | 0.6449 | 0.4870 | 0.8798 | 0.5582 | 207,002 | 0.38 |
+| RandomForest | cold | 0.7014 | 0.5753 | 0.8901 | 0.6293 | 7,596,010 | 0.47 |
+| DeepDDI-MLP | cold | 0.6978 | 0.5971 | 0.8702 | 0.6332 | 3,036,758 | 3.34 |
+| GIN | cold | 0.6697 | 0.4964 | 0.8533 | 0.6026 | 1,309,913 | 21.36 |
+| SafeRx-Net | cold | 0.6921 | 0.5319 | 0.8752 | 0.6257 | 1,796,057 | 20.92 |
 
 **Reading the results.**
 - On the **random split**, structure-aware models (DeepDDI-MLP, GIN, SafeRx-Net) decisively
   beat the linear and tree baselines, confirming that 86-way mechanism prediction needs
   non-linear structural features.
-- The **cold-drug split** is markedly harder for every model — the honest measure of
-  generalisation to new drugs — and is where fusing learned graph features with fingerprints
-  (SafeRx-Net) is designed to help most.
+- On the random split, **SafeRx-Net attains the best accuracy (0.969) and Cohen κ (0.964)**,
+  with the near-perfect top-3 accuracy (0.997) meaning the correct mechanism is almost always
+  among the model's top three guesses. DeepDDI-MLP achieves the best macro-F1 (0.909), i.e. it
+  is slightly fairer to rare classes.
+- The **cold-drug split** is dramatically harder: every model falls to ~0.64–0.70 accuracy,
+  and the structure-aware models no longer dominate — RandomForest, DeepDDI-MLP and SafeRx-Net
+  are statistically close. **This is the key honest finding:** predicting interaction mechanism
+  for a drug never seen in training, from structure alone, is a genuinely hard, unsolved problem.
+  Reported cold-split numbers in the literature are often optimistic because of information
+  leakage between train and test; our strict split avoids that.
 - **Macro-F1** lags accuracy because of extreme class imbalance: frequent mechanisms are
   learned well, rare ones (tens of examples) remain hard, as the per-class-F1-vs-support plot
   shows.
@@ -183,8 +201,11 @@ regenerates every figure.
 SafeRx shows that a compact, CPU-trainable model fusing molecular-graph and fingerprint views
 can predict not just whether two drugs interact but *how*, generalise to unseen molecules, and
 *explain itself* — and that this can be delivered as a working, deployable clinical-support
-tool. The combination of mechanism-level prediction, explainability and a patient-aware
-clinical layer is what lifts it from a classifier to a decision-support system.
+tool. The large gap between random-split (0.97) and cold-drug (0.69) accuracy is itself an important
+result: it quantifies how much apparent DDI-prediction performance depends on having seen a drug
+before, and sets a realistic target for future work using biological side-information. The
+combination of mechanism-level prediction, honest evaluation, explainability and a patient-aware
+clinical layer is what lifts SafeRx from a classifier to a decision-support system.
 
 ## References
 1. Ryu, Kim & Lee. *Deep learning improves prediction of drug–drug and drug–food interactions.* PNAS, 2018.
