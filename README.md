@@ -50,6 +50,16 @@ uvicorn app.main:app --reload
 ```
 Open http://localhost:8000 — API docs at http://localhost:8000/docs
 
+## Deploy online (free)
+**Live demo (in-browser version):** https://claude.ai/artifact/FVWjXVm2L1QgfzakRRbAp4
+
+**Full Python version on Render:**
+1. Sign in at https://render.com with GitHub.
+2. New → Blueprint → choose this repo. Render reads `render.yaml` and builds the Dockerfile.
+3. After ~5 min you get a URL like `https://saferx.onrender.com`.
+
+(The free tier sleeps after inactivity; first load takes ~30 s.)
+
 **With Docker:** `docker compose up --build`
 
 **Tests:** `cd backend && pytest -q`
